@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Progress - Gym Schedule Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">💪 Gym Schedule Generator</div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="generator.html">Generate Plan</a></li>
+                <li><a href="plan.html">My Schedule</a></li>
+                <li><a href="progress.html" class="active">Log Progress</a></li>
+                <li><a href="charts.html">Charts</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Log Your Progress</h1>
+                <p>Track your weight and workout performance</p>
+            </div>
+
+            <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+            <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+
+            <div class="progress-container">
+                <div class="progress-form-card">
+                    <h2>New Progress Entry</h2>
+                    <form id="progressForm">
+                        <div class="form-group">
+                            <label for="date">Date *</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" name="weight" step="0.1" min="0">
+                            <small>Optional - track your body weight</small>
+                        </div>
+
+                        <div class="form-section">
+                            <h3>Strength Tracking</h3>
+                            <p class="form-description">Record your best lifts for today</p>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="squat">Squat (kg)</label>
+                                    <input type="number" id="squat" name="squat" step="0.5" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="bench">Bench Press (kg)</label>
+                                    <input type="number" id="bench" name="bench" step="0.5" min="0">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="deadlift">Deadlift (kg)</label>
+                                    <input type="number" id="deadlift" name="deadlift" step="0.5" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="overheadPress">Overhead Press (kg)</label>
+                                    <input type="number" id="overheadPress" name="overheadPress" step="0.5" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="How did you feel? Any achievements or challenges?"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-large">Save Progress</button>
+                    </form>
+                </div>
+
+                <div class="progress-history-card">
+                    <h2>Recent Progress</h2>
+                    <div id="progressHistory">
+                        <div class="loading">Loading history...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        if (!user) {
+            window.location.href = '/login.html';
+        }
+
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Load progress history
+        async function loadHistory() {
+            try {
+                const response = await fetch(`/progress/user/${user.userId}`);
+                const progress = await response.json();
+
+                const historyDiv = document.getElementById('progressHistory');
+
+                if (progress.length === 0) {
+                    historyDiv.innerHTML = '<p class="empty-message">No progress entries yet. Start logging today!</p>';
+                    return;
+                }
+
+                const historyHTML = progress.slice(0, 10).map(entry => {
+                    const liftData = entry.lift_data || {};
+                    const lifts = Object.entries(liftData).filter(([k, v]) => v).map(([k, v]) => `${k}: ${v}kg`).join(', ');
+                    
+                    return `
+                        <div class="history-entry">
+                            <div class="history-date">${new Date(entry.date).toLocaleDateString()}</div>
+                            <div class="history-details">
+                                ${entry.weight ? `<p><strong>Weight:</strong> ${entry.weight}kg</p>` : ''}
+                                ${lifts ? `<p><strong>Lifts:</strong> ${lifts}</p>` : ''}
+                                ${entry.notes ? `<p class="history-notes">${entry.notes}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                historyDiv.innerHTML = historyHTML;
+
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        loadHistory();
+
+        // Handle form submission
+        document.getElementById('progressForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            const liftData = {};
+            const squat = parseFloat(document.getElementById('squat').value);
+            const bench = parseFloat(document.getElementById('bench').value);
+            const deadlift = parseFloat(document.getElementById('deadlift').value);
+            const overheadPress = parseFloat(document.getElementById('overheadPress').value);
+
+            if (squat) liftData['Squat'] = squat;
+            if (bench) liftData['Bench Press'] = bench;
+            if (deadlift) liftData['Deadlift'] = deadlift;
+            if (overheadPress) liftData['Overhead Press'] = overheadPress;
+
+            const progressData = {
+                userId: user.userId,
+                date: document.getElementById('date').value,
+                weight: parseFloat(document.getElementById('weight').value) || null,
+                liftData: liftData,
+                notes: document.getElementById('notes').value
+            };
+
+            try {
+                const response = await fetch('/progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(progressData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    successDiv.textContent = 'Progress logged successfully!';
+                    successDiv.style.display = 'block';
+                    
+                    // Reset form
+                    document.getElementById('progressForm').reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                    
+                    // Reload history
+                    loadHistory();
+                } else {
+                    errorDiv.textContent = data.error || 'Failed to log progress';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'An error occurred. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            window.location.href = '/index.html';
+        });
+    </script>
+</body>
+</html>

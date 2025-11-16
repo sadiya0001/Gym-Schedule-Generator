@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Plan - Gym Schedule Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">💪 Gym Schedule Generator</div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="generator.html" class="active">Generate Plan</a></li>
+                <li><a href="plan.html">My Schedule</a></li>
+                <li><a href="progress.html">Log Progress</a></li>
+                <li><a href="charts.html">Charts</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Generate Your Workout Plan</h1>
+                <p>Fill out the form below to get a personalized workout schedule</p>
+            </div>
+
+            <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+            <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+
+            <form id="generatorForm" class="generator-form">
+                <div class="form-section">
+                    <h3>Personal Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">Age *</label>
+                            <input type="number" id="age" name="age" min="13" max="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">Gender *</label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Fitness Goals</h3>
+                    <div class="form-group">
+                        <label for="goal">Primary Goal *</label>
+                        <select id="goal" name="goal" required>
+                            <option value="">Select Your Goal</option>
+                            <option value="Muscle Gain">Muscle Gain</option>
+                            <option value="Fat Loss">Fat Loss</option>
+                            <option value="Strength">Strength</option>
+                            <option value="Endurance">Endurance</option>
+                        </select>
+                        <small>This will determine the type of workouts you receive</small>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Availability</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="availableDays">Days Per Week *</label>
+                            <select id="availableDays" name="availableDays" required>
+                                <option value="">Select Days</option>
+                                <option value="1">1 Day</option>
+                                <option value="2">2 Days</option>
+                                <option value="3">3 Days</option>
+                                <option value="4">4 Days</option>
+                                <option value="5">5 Days</option>
+                                <option value="6">6 Days</option>
+                                <option value="7">7 Days</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="availableTime">Time Per Session (minutes) *</label>
+                            <select id="availableTime" name="availableTime" required>
+                                <option value="">Select Duration</option>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                                <option value="90">90 minutes</option>
+                                <option value="120">120 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Experience Level</h3>
+                    <div class="form-group">
+                        <label for="experienceLevel">Your Experience *</label>
+                        <select id="experienceLevel" name="experienceLevel" required>
+                            <option value="">Select Level</option>
+                            <option value="Beginner">Beginner (0-1 year)</option>
+                            <option value="Intermediate">Intermediate (1-3 years)</option>
+                            <option value="Advanced">Advanced (3+ years)</option>
+                        </select>
+                        <small>This affects exercise complexity and volume</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">Generate My Workout Plan</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/generator.js"></script>
+</body>
+</html>

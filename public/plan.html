@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Schedule - Gym Schedule Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">💪 Gym Schedule Generator</div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="generator.html">Generate Plan</a></li>
+                <li><a href="plan.html" class="active">My Schedule</a></li>
+                <li><a href="progress.html">Log Progress</a></li>
+                <li><a href="charts.html">Charts</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>My Workout Schedule</h1>
+                <p>Your personalized weekly training plan</p>
+            </div>
+
+            <div id="scheduleContainer">
+                <div class="loading">Loading your schedule...</div>
+            </div>
+
+            <div id="noSchedule" style="display: none;">
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <h2>No Workout Plan Yet</h2>
+                    <p>Generate your first personalized workout plan to get started</p>
+                    <a href="/generator.html" class="btn btn-primary">Generate Plan Now</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        if (!user) {
+            window.location.href = '/login.html';
+        }
+
+        async function loadSchedule() {
+            try {
+                const response = await fetch(`/schedules/user/${user.userId}`);
+                const schedules = await response.json();
+
+                const container = document.getElementById('scheduleContainer');
+                const noSchedule = document.getElementById('noSchedule');
+
+                if (!schedules || schedules.length === 0) {
+                    container.style.display = 'none';
+                    noSchedule.style.display = 'block';
+                    return;
+                }
+
+                // Group by day
+                const scheduleHTML = schedules.map(schedule => `
+                    <div class="schedule-day-card">
+                        <div class="day-header">
+                            <h2>${schedule.day}</h2>
+                            <span class="day-badge">${schedule.goal}</span>
+                        </div>
+                        <p class="day-notes">${schedule.notes}</p>
+                        <div class="exercise-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Exercise</th>
+                                        <th>Sets</th>
+                                        <th>Reps</th>
+                                        <th>Rest</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${schedule.exercises.map(ex => `
+                                        <tr>
+                                            <td><strong>${ex.name}</strong></td>
+                                            <td>${ex.sets}</td>
+                                            <td>${ex.reps}</td>
+                                            <td>${ex.rest}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = scheduleHTML;
+
+            } catch (error) {
+                console.error('Error loading schedule:', error);
+                document.getElementById('scheduleContainer').innerHTML = 
+                    '<div class="alert alert-error">Error loading schedule. Please try again.</div>';
+            }
+        }
+
+        loadSchedule();
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            window.location.href = '/index.html';
+        });
+    </script>
+</body>
+</html>
